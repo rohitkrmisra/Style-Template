@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="../edit-report-component.template.css">
+  <title>Section Style Editor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      margin: 0;
+      padding: 0;
+    }
+
+    .editor-header {
+      background: linear-gradient(135deg, #5cc6a3 0%, #4ab592 100%);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(92, 198, 163, 0.3);
+    }
+
+    .editor-header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .editor-header h1 i {
+      margin-right: 10px;
+    }
+
+    .btn-back {
+      background-color: white;
+      color: #5cc6a3;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-back:hover {
+      background-color: #f0f0f0;
+      transform: translateY(-2px);
+    }
+
+    .editor-container {
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+      justify-content: center;
+    }
+
+    .style-panel {
+      display: none; /* Hidden - using modal instead */
+    }
+
+    .style-panel h2 {
+      color: #5cc6a3;
+      font-size: 20px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #5cc6a3;
+    }
+
+    .style-group {
+      margin-bottom: 25px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .style-group h3 {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .style-row {
+      margin-bottom: 15px;
+    }
+
+    .style-row label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .style-row input[type="color"] {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .style-row select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .style-row input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .preview-panel {
+      width: 75%;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+    }
+
+    .preview-panel h2 {
+      color: #5cc6a3;
+      font-size: 20px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #5cc6a3;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .section-preview {
+      border: 2px dashed #e0e0e0;
+      border-radius: 8px;
+      padding: 20px;
+      min-height: 300px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-save {
+      flex: 1;
+      background-color: #5cc6a3;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-save:hover {
+      background-color: #4ab592;
+      transform: translateY(-2px);
+    }
+
+    .btn-reset {
+      flex: 1;
+      background-color: #6c757d;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-reset:hover {
+      background-color: #5a6268;
+      transform: translateY(-2px);
+    }
+
+    /* Preview Section Styles */
+    .preview-heading-bar {
+      padding: 15px 20px;
+      border-radius: 5px 5px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preview-heading-bar .title-with-icon {
+      display: flex;
+      align-items: center;
+    }
+
+    .preview-heading-bar span {
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .preview-body {
+      padding: 20px;
+      border-radius: 0 0 5px 5px;
+      min-height: 200px;
+    }
+
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .preview-table th,
+    .preview-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .preview-table th {
+      font-weight: 600;
+    }
+
+    .success-message {
+      background-color: #d4edda;
+      color: #155724;
+      padding: 15px;
+      border-radius: 5px;
+      margin-top: 15px;
+      display: none;
+      text-align: center;
+    }
+
+    .success-message.show {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Palette Button */
+    .palette-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #ffffff;
+      font-size: 20px;
+      padding: 5px;
+      margin-right: 10px;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+
+    .palette-icon:hover {
+      color: #ffffff;
+      transform: scale(1.2);
+    }
+
+    /* Edit Title Icon */
+    .edit-title-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: inherit;
+      font-size: 16px;
+      padding: 5px;
+      margin-left: 10px;
+      transition: all 0.3s ease;
+      opacity: 0.7;
+    }
+
+    .edit-title-icon:hover {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+
+    .editable-title {
+      display: inline-block;
+      min-width: 100px;
+      padding: 2px 5px;
+      border: 2px solid transparent;
+      border-radius: 3px;
+      transition: all 0.3s ease;
+    }
+
+    .editable-title:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.5);
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Column Palette Icon */
+    .column-palette-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #5cc6a3;
+      font-size: 14px;
+      padding: 3px 6px;
+      margin-right: 5px;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+
+    .column-palette-icon:hover {
+      color: #4ab592;
+      transform: scale(1.2);
+    }
+
+    /* Style Panel (always visible) */
+    .style-modal {
+      width: 25%;
+      background: white;
+      box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 120px);
+      position: sticky;
+      top: 20px;
+    }
+
+    .style-modal.show {
+      /* Panel is always visible */
+    }
+
+     /* Column Style Panel (side panel like Style Options) */
+  #columnStyleModal {
+    width: 25%;
+    background: white;
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    overflow-y: auto;
+    max-height: calc(100vh - 120px);
+    position: sticky;
+    top: 20px;
+    display: none; /* Hidden by default */
+  }
+
+  #columnStyleModal.show {
+    display: block;
+    animation: slideInRight 0.3s ease;
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+    .modal-content-box {
+      background-color: white;
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #5cc6a3 0%, #4ab592 100%);
+      color: white;
+      padding: 20px 30px;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .modal-header h3 i {
+      margin-right: 10px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 32px;
+      cursor: pointer;
+      line-height: 1;
+      transition: transform 0.2s;
+    }
+
+    .modal-close:hover {
+      transform: rotate(90deg);
+    }
+
+    .modal-body {
+      padding: 25px 30px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .modal-style-group {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .modal-style-group h4 {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-style-row {
+      margin-bottom: 12px;
+    }
+
+    .modal-style-row label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .modal-style-row input[type="color"] {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .modal-style-row select,
+    .modal-style-row input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .modal-color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-footer {
+      padding: 8px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+    }
+
+    .modal-btn {
+      padding: 4px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .modal-btn-primary {
+      background-color: #5cc6a3;
+      color: white;
+    }
+
+    .modal-btn-primary:hover {
+      background-color: #4ab592;
+      transform: translateY(-2px);
+    }
+
+    .modal-btn-secondary {
+      background-color: #6c757d;
+      color: white;
+    }
+
+    .modal-btn-secondary:hover {
+      background-color: #5a6268;
+    }
+
+    .modal-btn-reset {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .modal-btn-reset:hover {
+      background-color: #c82333;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="editor-header">
+    <h1><i class="fas fa-palette"></i> <span id="sectionTitle">Section</span> Style Editor</h1>
+    <button class="btn-back" onclick="goBack()">
+      <i class="fas fa-arrow-left"></i> Back to Manager
+    </button>
+  </div>
+
+  <div class="editor-container">
+    <!-- Hidden Style Panel (using modal instead) -->
+    <div class="style-panel" style="display: none;">
+      <h2><i class="fas fa-sliders-h"></i> Style Options</h2>
+
+      <!-- Font Style -->
+      <div class="style-group">
+        <h3><i class="fas fa-font"></i> Font Settings</h3>
+        <div class="style-row">
+          <label for="fontFamily">Font Family</label>
+          <select id="fontFamily" onchange="updatePreview()">
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="'Times New Roman', serif">Times New Roman</option>
+            <option value="'Courier New', monospace">Courier New</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="Verdana, sans-serif">Verdana</option>
+            <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+            <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+            <option value="Impact, sans-serif">Impact</option>
+            <option value="'Lucida Console', monospace">Lucida Console</option>
+            <option value="Tahoma, sans-serif">Tahoma</option>
+          </select>
+        </div>
+        <div class="style-row">
+          <label for="fontSize">Font Size (px)</label>
+          <input type="number" id="fontSize" value="14" min="10" max="30" onchange="updatePreview()">
+        </div>
+      </div>
+
+      <!-- Title Colors -->
+      <div class="style-group">
+        <h3><i class="fas fa-heading"></i> Title Bar Colors</h3>
+        <div class="color-grid">
+          <div class="style-row">
+            <label for="titleTextColor">Text Color</label>
+            <input type="color" id="titleTextColor" value="#ffffff" onchange="updatePreview()">
+          </div>
+          <div class="style-row">
+            <label for="titleBgColor">Background</label>
+            <input type="color" id="titleBgColor" value="#5cc6a3" onchange="updatePreview()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Body Colors -->
+      <div class="style-group">
+        <h3><i class="fas fa-align-left"></i> Body Colors</h3>
+        <div class="color-grid">
+          <div class="style-row">
+            <label for="bodyTextColor">Text Color</label>
+            <input type="color" id="bodyTextColor" value="#000000" onchange="updatePreview()">
+          </div>
+          <div class="style-row">
+            <label for="bodyBgColor">Background</label>
+            <input type="color" id="bodyBgColor" value="#ffffff" onchange="updatePreview()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Colors -->
+      <div class="style-group">
+        <h3><i class="fas fa-table"></i> Table Colors</h3>
+        <div class="color-grid">
+          <div class="style-row">
+            <label for="tableHeadingText">Heading Text</label>
+            <input type="color" id="tableHeadingText" value="#000000" onchange="updatePreview()">
+          </div>
+          <div class="style-row">
+            <label for="tableHeadingBg">Heading BG</label>
+            <input type="color" id="tableHeadingBg" value="#f8f9fa" onchange="updatePreview()">
+          </div>
+        </div>
+        <div class="style-row">
+          <label for="tableRowText">Row Text</label>
+          <input type="color" id="tableRowText" value="#000000" onchange="updatePreview()">
+        </div>
+        <div class="color-grid">
+          <div class="style-row">
+            <label for="tableOddRowBg">Odd Row BG</label>
+            <input type="color" id="tableOddRowBg" value="#ffffff" onchange="updatePreview()">
+          </div>
+          <div class="style-row">
+            <label for="tableEvenRowBg">Even Row BG</label>
+            <input type="color" id="tableEvenRowBg" value="#f8f9fa" onchange="updatePreview()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button class="btn-save" onclick="saveStyles()">
+          <i class="fas fa-save"></i> Save Styles
+        </button>
+        <button class="btn-reset" onclick="resetStyles()">
+          <i class="fas fa-undo"></i> Reset
+        </button>
+      </div>
+
+      <div class="success-message" id="successMessage">
+        <i class="fas fa-check-circle"></i> Styles saved successfully!
+      </div>
+    </div>
+
+    <!-- Preview Panel -->
+    <div class="preview-panel">
+      <h2><i class="fas fa-eye"></i> Live Preview</h2>
+      <div class="section-preview" id="sectionPreview">
+        <!-- Preview content will be loaded here -->
+      </div>
+    </div>
+
+    <!-- Style Editor Panel (always visible) -->
+    <div id="styleModal" class="style-modal">
+    <div class="modal-content-box">
+      <div class="modal-header">
+        <h3><i class="fas fa-sliders-h"></i> Style Options</h3>
+        <!-- <button class="modal-close" onclick="closeStyleModal()">&times;</button> -->
+      </div>
+      <div class="modal-body">
+        <!-- Font Settings -->
+        <div class="modal-style-group">
+          <h4><i class="fas fa-font"></i> Font Settings</h4>
+          <div class="modal-style-row">
+            <label for="modalFontFamily">Font Family</label>
+            <select id="modalFontFamily" onchange="syncModalToMain(); updatePreview()">
+              <option value="Arial, sans-serif">Arial</option>
+              <option value="'Times New Roman', serif">Times New Roman</option>
+              <option value="'Courier New', monospace">Courier New</option>
+              <option value="Georgia, serif">Georgia</option>
+              <option value="Verdana, sans-serif">Verdana</option>
+              <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+              <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+              <option value="Impact, sans-serif">Impact</option>
+              <option value="'Lucida Console', monospace">Lucida Console</option>
+              <option value="Tahoma, sans-serif">Tahoma</option>
+            </select>
+          </div>
+          <div class="modal-style-row">
+            <label for="modalFontSize">Font Size (px)</label>
+            <input type="number" id="modalFontSize" value="14" min="10" max="30" onchange="syncModalToMain(); updatePreview()">
+          </div>
+        </div>
+
+        <!-- Title Bar Colors -->
+        <div class="modal-style-group">
+          <h4><i class="fas fa-heading"></i> Title Bar Colors</h4>
+          <div class="modal-color-grid">
+            <div class="modal-style-row">
+              <label for="modalTitleTextColor">Text Color</label>
+              <input type="color" id="modalTitleTextColor" value="#ffffff" onchange="syncModalToMain(); updatePreview()">
+            </div>
+            <div class="modal-style-row">
+              <label for="modalTitleBgColor">Background</label>
+              <input type="color" id="modalTitleBgColor" value="#5cc6a3" onchange="syncModalToMain(); updatePreview()">
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Colors -->
+        <div class="modal-style-group">
+          <h4><i class="fas fa-align-left"></i> Body Colors</h4>
+          <div class="modal-color-grid">
+            <div class="modal-style-row">
+              <label for="modalBodyTextColor">Text Color</label>
+              <input type="color" id="modalBodyTextColor" value="#000000" onchange="syncModalToMain(); updatePreview()">
+            </div>
+            <div class="modal-style-row">
+              <label for="modalBodyBgColor">Background</label>
+              <input type="color" id="modalBodyBgColor" value="#ffffff" onchange="syncModalToMain(); updatePreview()">
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Colors -->
+        <div class="modal-style-group">
+          <h4><i class="fas fa-table"></i> Table Colors</h4>
+          <div class="modal-color-grid">
+            <div class="modal-style-row">
+              <label for="modalTableHeadingText">Heading Text</label>
+              <input type="color" id="modalTableHeadingText" value="#000000" onchange="syncModalToMain(); updatePreview()">
+            </div>
+            <div class="modal-style-row">
+              <label for="modalTableHeadingBg">Heading BG</label>
+              <input type="color" id="modalTableHeadingBg" value="#f8f9fa" onchange="syncModalToMain(); updatePreview()">
+            </div>
+          </div>
+          <div class="modal-style-row">
+            <label for="modalTableRowText">Row Text</label>
+            <input type="color" id="modalTableRowText" value="#000000" onchange="syncModalToMain(); updatePreview()">
+          </div>
+          <div class="modal-color-grid">
+            <div class="modal-style-row">
+              <label for="modalTableOddRowBg">Odd Row BG</label>
+              <input type="color" id="modalTableOddRowBg" value="#ffffff" onchange="syncModalToMain(); updatePreview()">
+            </div>
+            <div class="modal-style-row">
+              <label for="modalTableEvenRowBg">Even Row BG</label>
+              <input type="color" id="modalTableEvenRowBg" value="#f8f9fa" onchange="syncModalToMain(); updatePreview()">
+            </div>
+          </div>
+        </div>
+
+        <!-- Individual Column Styles (Fire Safety specific) - HIDDEN, using separate modal -->
+        <div class="modal-style-group" id="columnStylesGroup" style="display: none !important;">
+          <h4><i class="fas fa-columns"></i> Individual Column Styles</h4>
+          <p style="font-size: 11px; color: #666; margin-bottom: 15px;">Customize each column separately</p>
+          
+          <!-- Column 1: Question Number -->
+          <div style="margin-bottom: 20px; padding: 10px; background: white; border-radius: 5px;">
+            <h5 style="font-size: 13px; margin-bottom: 10px; color: #5cc6a3;">Column 1: Question Number</h5>
+            <div class="modal-style-row">
+              <label for="col1Font">Font</label>
+              <select id="col1Font" onchange="syncModalToMain(); updatePreview()">
+                <option value="">Default</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+                <option value="'Courier New', monospace">Courier New</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="Tahoma, sans-serif">Tahoma</option>
+              </select>
+            </div>
+            <div class="modal-color-grid">
+              <div class="modal-style-row">
+                <label for="col1HeadingColor">Heading Text</label>
+                <input type="color" id="col1HeadingColor" value="#000000" onchange="syncModalToMain(); updatePreview()">
+              </div>
+              <div class="modal-style-row">
+                <label for="col1HeadingBg">Heading BG</label>
+                <input type="color" id="col1HeadingBg" value="#f8f9fa" onchange="syncModalToMain(); updatePreview()">
+              </div>
+            </div>
+            <div class="modal-style-row">
+              <label for="col1DataColor">Data Text</label>
+              <input type="color" id="col1DataColor" value="#000000" onchange="syncModalToMain(); updatePreview()">
+            </div>
+          </div>
+
+          <!-- Column 2: Question Text -->
+          <div style="margin-bottom: 20px; padding: 10px; background: white; border-radius: 5px;">
+            <h5 style="font-size: 13px; margin-bottom: 10px; color: #5cc6a3;">Column 2: Question Text</h5>
+            <div class="modal-style-row">
+              <label for="col2Font">Font</label>
+              <select id="col2Font" onchange="syncModalToMain(); updatePreview()">
+                <option value="">Default</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+                <option value="'Courier New', monospace">Courier New</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="Tahoma, sans-serif">Tahoma</option>
+              </select>
+            </div>
+            <div class="modal-color-grid">
+              <div class="modal-style-row">
+                <label for="col2HeadingColor">Heading Text</label>
+                <input type="color" id="col2HeadingColor" value="#000000" onchange="syncModalToMain(); updatePreview()">
+              </div>
+              <div class="modal-style-row">
+                <label for="col2HeadingBg">Heading BG</label>
+                <input type="color" id="col2HeadingBg" value="#f8f9fa" onchange="syncModalToMain(); updatePreview()">
+              </div>
+            </div>
+            <div class="modal-style-row">
+              <label for="col2DataColor">Data Text</label>
+              <input type="color" id="col2DataColor" value="#000000" onchange="syncModalToMain(); updatePreview()">
+            </div>
+          </div>
+
+          <!-- Column 3: Score -->
+          <div style="margin-bottom: 20px; padding: 10px; background: white; border-radius: 5px;">
+            <h5 style="font-size: 13px; margin-bottom: 10px; color: #5cc6a3;">Column 3: Score</h5>
+            <div class="modal-style-row">
+              <label for="col3Font">Font</label>
+              <select id="col3Font" onchange="syncModalToMain(); updatePreview()">
+                <option value="">Default</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+                <option value="'Courier New', monospace">Courier New</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="Tahoma, sans-serif">Tahoma</option>
+              </select>
+            </div>
+            <div class="modal-color-grid">
+              <div class="modal-style-row">
+                <label for="col3HeadingColor">Heading Text</label>
+                <input type="color" id="col3HeadingColor" value="#000000" onchange="syncModalToMain(); updatePreview()">
+              </div>
+              <div class="modal-style-row">
+                <label for="col3HeadingBg">Heading BG</label>
+                <input type="color" id="col3HeadingBg" value="#f8f9fa" onchange="syncModalToMain(); updatePreview()">
+              </div>
+            </div>
+            <div class="modal-style-row">
+              <label for="col3DataColor">Data Text</label>
+              <input type="color" id="col3DataColor" value="#000000" onchange="syncModalToMain(); updatePreview()">
+            </div>
+          </div>
+
+          <!-- Column 4: Response -->
+          <div style="margin-bottom: 20px; padding: 10px; background: white; border-radius: 5px;">
+            <h5 style="font-size: 13px; margin-bottom: 10px; color: #5cc6a3;">Column 4: Response</h5>
+            <div class="modal-style-row">
+              <label for="col4Font">Font</label>
+              <select id="col4Font" onchange="syncModalToMain(); updatePreview()">
+                <option value="">Default</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+                <option value="'Courier New', monospace">Courier New</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="Tahoma, sans-serif">Tahoma</option>
+              </select>
+            </div>
+            <div class="modal-color-grid">
+              <div class="modal-style-row">
+                <label for="col4HeadingColor">Heading Text</label>
+                <input type="color" id="col4HeadingColor" value="#000000" onchange="syncModalToMain(); updatePreview()">
+              </div>
+              <div class="modal-style-row">
+                <label for="col4HeadingBg">Heading BG</label>
+                <input type="color" id="col4HeadingBg" value="#f8f9fa" onchange="syncModalToMain(); updatePreview()">
+              </div>
+            </div>
+            <div class="modal-style-row">
+              <label for="col4DataColor">Data Text</label>
+              <input type="color" id="col4DataColor" value="#000000" onchange="syncModalToMain(); updatePreview()">
+            </div>
+          </div>
+
+          <!-- Column 5: Previous -->
+          <div style="margin-bottom: 20px; padding: 10px; background: white; border-radius: 5px;">
+            <h5 style="font-size: 13px; margin-bottom: 10px; color: #5cc6a3;">Column 5: Previous</h5>
+            <div class="modal-style-row">
+              <label for="col5Font">Font</label>
+              <select id="col5Font" onchange="syncModalToMain(); updatePreview()">
+                <option value="">Default</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+                <option value="'Courier New', monospace">Courier New</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="Tahoma, sans-serif">Tahoma</option>
+              </select>
+            </div>
+            <div class="modal-color-grid">
+              <div class="modal-style-row">
+                <label for="col5HeadingColor">Heading Text</label>
+                <input type="color" id="col5HeadingColor" value="#000000" onchange="syncModalToMain(); updatePreview()">
+              </div>
+              <div class="modal-style-row">
+                <label for="col5HeadingBg">Heading BG</label>
+                <input type="color" id="col5HeadingBg" value="#f8f9fa" onchange="syncModalToMain(); updatePreview()">
+              </div>
+            </div>
+            <div class="modal-style-row">
+              <label for="col5DataColor">Data Text</label>
+              <input type="color" id="col5DataColor" value="#000000" onchange="syncModalToMain(); updatePreview()">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn modal-btn-reset" onclick="resetModalStyles()">
+          <i class="fas fa-undo"></i> Reset
+        </button>
+        <button class="modal-btn modal-btn-secondary" onclick="closeStyleModal()">
+          <i class="fas fa-times"></i> Close
+        </button>
+        <button class="modal-btn modal-btn-primary" onclick="saveModalStyles()">
+          <i class="fas fa-save"></i> Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Column Style Modal (overlay) -->
+  <div id="columnStyleModal" class="style-modal">
+    <div class="modal-content-box" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3><i class="fas fa-columns"></i> <span id="columnModalTitle">Column</span> Styles</h3>
+        <button class="modal-close" onclick="closeColumnStyleModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-style-group">
+          <h4><i class="fas fa-edit"></i> Column Name</h4>
+          <div class="modal-style-row">
+            <label for="columnHeadingName">Heading Text</label>
+            <input type="text" id="columnHeadingName" class="form-control" placeholder="Enter column heading" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+        </div>
+
+        <div class="modal-style-group">
+          <h4><i class="fas fa-font"></i> Font Settings</h4>
+          <div class="modal-style-row">
+            <label for="columnFont">Font Family</label>
+            <select id="columnFont" onchange="updatePreview()">
+              <option value="">Default</option>
+              <option value="Arial, sans-serif">Arial</option>
+              <option value="'Times New Roman', serif">Times New Roman</option>
+              <option value="'Courier New', monospace">Courier New</option>
+              <option value="Georgia, serif">Georgia</option>
+              <option value="Verdana, sans-serif">Verdana</option>
+              <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+              <option value="Impact, sans-serif">Impact</option>
+              <option value="Tahoma, sans-serif">Tahoma</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-style-group">
+          <h4><i class="fas fa-heading"></i> Column Header Styles</h4>
+          <div class="modal-color-grid">
+            <div class="modal-style-row">
+              <label for="columnHeadingColor">Text Color</label>
+              <input type="color" id="columnHeadingColor" value="#000000" onchange="updatePreview()">
+            </div>
+            <div class="modal-style-row">
+              <label for="columnHeadingBg">Background</label>
+              <input type="color" id="columnHeadingBg" value="#f8f9fa" onchange="updatePreview()">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-style-group">
+          <h4><i class="fas fa-align-left"></i> Column Data Styles</h4>
+          <div class="modal-style-row">
+            <label for="columnDataColor">Text Color</label>
+            <input type="color" id="columnDataColor" value="#000000" onchange="updatePreview()">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn modal-btn-reset" onclick="resetColumnStyles()">
+          <i class="fas fa-undo"></i> Reset
+        </button>
+        <button class="modal-btn modal-btn-secondary" onclick="closeColumnStyleModal()">
+          <i class="fas fa-times"></i> Close
+        </button>
+        <button class="modal-btn modal-btn-primary" onclick="applyColumnStyles()">
+          <i class="fas fa-check"></i> Apply
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Get section ID and name from URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const sectionId = urlParams.get('section') || 'history';
+    const sectionName = urlParams.get('name') || 'Section';
+
+    // Section preview templates
+    const sectionPreviews = {
+      classification: `
+        <div class="preview-heading-bar" id="previewHeader">
+          <div class="title-with-icon">
+            <button class="palette-icon" onclick="openStyleModal()" title="Customize Styles">
+              <i class="fas fa-palette"></i>
+            </button>
+            <span class="editable-title" id="sectionTitleDisplay" contenteditable="true" onblur="saveTitleChange()">Classification</span>
+            <button class="edit-title-icon" onclick="focusTitle()" title="Edit Title">
+              <i class="fas fa-pencil-alt"></i>
+            </button>
+          </div>
+        </div>
+        <div class="preview-body" id="previewBody">
+          <table class="preview-table questions-table">
+            <thead>
+              <tr>
+                <th data-col="1">
+                  <button class="column-palette-icon" onclick="openColumnStyleModal(1, 'Report Tag')" title="Customize Column">
+                    <i class="fas fa-palette"></i>
+                  </button>
+                  <span class="column-heading-text" data-section="classification" data-column="col1">Report Tag</span>
+                </th>
+                <th data-col="2">
+                  <button class="column-palette-icon" onclick="openColumnStyleModal(2, 'Count')" title="Customize Column">
+                    <i class="fas fa-palette"></i>
+                  </button>
+                  <span class="column-heading-text" data-section="classification" data-column="col2">Count</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td data-col="1">Yes</td><td data-col="2">5</td></tr>
+              <tr><td data-col="1">No</td><td data-col="2">2</td></tr>
+              <tr><td data-col="1">N/A</td><td data-col="2">1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `,
+      history: `
+        <div class="preview-heading-bar" id="previewHeader">
+          <div class="title-with-icon">
+            <button class="palette-icon" onclick="openStyleModal()" title="Customize Styles">
+              <i class="fas fa-palette"></i>
+            </button>
+            <span class="editable-title" id="sectionTitleDisplay" contenteditable="true" onblur="saveTitleChange()">History</span>
+            <button class="edit-title-icon" onclick="focusTitle()" title="Edit Title">
+              <i class="fas fa-pencil-alt"></i>
+            </button>
+          </div>
+        </div>
+        <div class="preview-body" id="previewBody">
+          <p>This section displays the historical data and trends of your audits.</p>
+          <p style="color: #666; margin-top: 15px;"><i class="fas fa-chart-line"></i> Sample chart placeholder</p>
+          <div style="background: #f0f0f0; height: 150px; display: flex; align-items: center; justify-content: center; border-radius: 5px; margin-top: 10px;">
+            <span style="color: #999;">Chart Preview Area</span>
+          </div>
+        </div>
+      `,
+      description: `
+        <div class="preview-heading-bar" id="previewHeader">
+          <div class="title-with-icon">
+            <button class="palette-icon" onclick="openStyleModal()" title="Customize Styles">
+              <i class="fas fa-palette"></i>
+            </button>
+            <span class="editable-title" id="sectionTitleDisplay" contenteditable="true" onblur="saveTitleChange()">Description</span>
+            <button class="edit-title-icon" onclick="focusTitle()" title="Edit Title">
+              <i class="fas fa-pencil-alt"></i>
+            </button>
+          </div>
+        </div>
+        <div class="preview-body" id="previewBody">
+          <p>This is a sample description content for the report section.</p>
+          <p style="margin-top: 10px;">You can customize the styling of this section including fonts, colors, and borders.</p>
+        </div>
+      `,
+      fireSafety: `
+        <div class="preview-heading-bar" id="previewHeader">
+          <div class="title-with-icon">
+            <button class="palette-icon" onclick="openStyleModal()" title="Customize Styles">
+              <i class="fas fa-palette"></i>
+            </button>
+            <span class="editable-title" id="sectionTitleDisplay" contenteditable="true" onblur="saveTitleChange()">Fire Safety</span>
+            <button class="edit-title-icon" onclick="focusTitle()" title="Edit Title">
+              <i class="fas fa-pencil-alt"></i>
+            </button>
+          </div>
+        </div>
+        <div class="preview-body" id="previewBody">
+          <table class="preview-table questions-table">
+            <thead>
+              <tr>
+                <th data-col="1">
+                  <button class="column-palette-icon" onclick="openColumnStyleModal(1, 'Q#')" title="Customize Column">
+                    <i class="fas fa-palette"></i>
+                  </button>
+                  <span class="column-heading-text" data-section="fireSafety" data-column="col1">Q#</span>
+                </th>
+                <th data-col="2">
+                  <button class="column-palette-icon" onclick="openColumnStyleModal(2, 'Question Text')" title="Customize Column">
+                    <i class="fas fa-palette"></i>
+                  </button>
+                  <span class="column-heading-text" data-section="fireSafety" data-column="col2">Question Text</span>
+                </th>
+                <th data-col="3">
+                  <button class="column-palette-icon" onclick="openColumnStyleModal(3, 'Score')" title="Customize Column">
+                    <i class="fas fa-palette"></i>
+                  </button>
+                  <span class="column-heading-text" data-section="fireSafety" data-column="col3">Score</span>
+                </th>
+                <th data-col="4">
+                  <button class="column-palette-icon" onclick="openColumnStyleModal(4, 'Response')" title="Customize Column">
+                    <i class="fas fa-palette"></i>
+                  </button>
+                  <span class="column-heading-text" data-section="fireSafety" data-column="col4">Response</span>
+                </th>
+                <th data-col="5">
+                  <button class="column-palette-icon" onclick="openColumnStyleModal(5, 'Previous')" title="Customize Column">
+                    <i class="fas fa-palette"></i>
+                  </button>
+                  <span class="column-heading-text" data-section="fireSafety" data-column="col5">Previous</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-col="1">1.</td>
+                <td data-col="2">All fire extinguishers in correct location</td>
+                <td data-col="3">(1/1)</td>
+                <td data-col="4" class="YesColor" style="color: green;">YES</td>
+                <td data-col="5">19.AUG<br>YES</td>
+              </tr>
+              <tr>
+                <td data-col="1">2.</td>
+                <td data-col="2">All fire extinguishers free from obstruction</td>
+                <td data-col="3">(0/1)</td>
+                <td data-col="4" class="NoColor" style="color: red;">NO</td>
+                <td data-col="5">19.AUG<br>NO</td>
+              </tr>
+              <tr>
+                <td data-col="1">3.</td>
+                <td data-col="2">All fire exits clear from obstruction</td>
+                <td data-col="3"></td>
+                <td data-col="4" class="NaColor" style="color: #999;">N/A</td>
+                <td data-col="5">19.AUG<br>N/A</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `,
+      declaration: `
+        <div class="preview-heading-bar" id="previewHeader">
+          <div class="title-with-icon">
+            <button class="palette-icon" onclick="openStyleModal()" title="Customize Styles">
+              <i class="fas fa-palette"></i>
+            </button>
+            <span class="editable-title" id="sectionTitleDisplay" contenteditable="true" onblur="saveTitleChange()">Declaration</span>
+            <button class="edit-title-icon" onclick="focusTitle()" title="Edit Title">
+              <i class="fas fa-pencil-alt"></i>
+            </button>
+          </div>
+        </div>
+        <div class="preview-body" id="previewBody">
+          <p>I hereby declare that all information provided in this report is accurate and complete to the best of my knowledge.</p>
+          <div style="margin-top: 30px; text-align: center;">
+            <div style="border-bottom: 2px solid #333; width: 200px; margin: 0 auto;"></div>
+            <p style="margin-top: 5px; font-weight: bold;">John Doe</p>
+            <p style="color: #666; font-size: 12px;">(Manager)</p>
+          </div>
+        </div>
+      `
+    };
+
+    // Default styles
+    const defaultStyles = {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: 14,
+      titleTextColor: '#ffffff',
+      titleBgColor: '#5cc6a3',
+      bodyTextColor: '#000000',
+      bodyBgColor: '#ffffff',
+      tableHeadingText: '#000000',
+      tableHeadingBg: '#f8f9fa',
+      tableRowText: '#000000',
+      tableOddRowBg: '#ffffff',
+      tableEvenRowBg: '#f8f9fa'
+    };
+
+    // Initialize page
+    window.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('sectionTitle').textContent = sectionName;
+      document.title = `${sectionName} Style Editor`;
+      
+      // Load section preview
+      const previewContainer = document.getElementById('sectionPreview');
+      previewContainer.innerHTML = sectionPreviews[sectionId] || sectionPreviews.history;
+      
+      // Show column styles for Fire Safety and Classification sections
+      if (sectionId === 'fireSafety' || sectionId === 'classification') {
+        document.getElementById('columnStylesGroup').style.display = 'block';
+      }
+      
+      // Load saved styles or defaults
+      loadStyles();
+      updatePreview();
+      
+      // Initialize style panel to be visible
+      openStyleModal();
+      
+      // Load custom title if exists
+      setTimeout(loadCustomTitle, 100);
+      
+      // Load saved table headings if exists
+      setTimeout(loadTableHeadings, 100);
+    });
+
+    // Load saved styles from localStorage
+    function loadStyles() {
+      const savedStyles = localStorage.getItem(`sectionStyles_${sectionId}`);
+      if (savedStyles) {
+        const styles = JSON.parse(savedStyles);
+        document.getElementById('fontFamily').value = styles.fontFamily || defaultStyles.fontFamily;
+        document.getElementById('fontSize').value = styles.fontSize || defaultStyles.fontSize;
+        document.getElementById('titleTextColor').value = styles.titleTextColor || defaultStyles.titleTextColor;
+        document.getElementById('titleBgColor').value = styles.titleBgColor || defaultStyles.titleBgColor;
+        document.getElementById('bodyTextColor').value = styles.bodyTextColor || defaultStyles.bodyTextColor;
+        document.getElementById('bodyBgColor').value = styles.bodyBgColor || defaultStyles.bodyBgColor;
+        document.getElementById('tableHeadingText').value = styles.tableHeadingText || defaultStyles.tableHeadingText;
+        document.getElementById('tableHeadingBg').value = styles.tableHeadingBg || defaultStyles.tableHeadingBg;
+        document.getElementById('tableRowText').value = styles.tableRowText || defaultStyles.tableRowText;
+        document.getElementById('tableOddRowBg').value = styles.tableOddRowBg || defaultStyles.tableOddRowBg;
+        document.getElementById('tableEvenRowBg').value = styles.tableEvenRowBg || defaultStyles.tableEvenRowBg;
+        
+        // Load column-specific styles for Fire Safety and Classification
+        if (sectionId === 'fireSafety') {
+          for (let i = 1; i <= 5; i++) {
+            const fontEl = document.getElementById(`col${i}Font`);
+            const headingColorEl = document.getElementById(`col${i}HeadingColor`);
+            const headingBgEl = document.getElementById(`col${i}HeadingBg`);
+            const dataColorEl = document.getElementById(`col${i}DataColor`);
+            
+            if (fontEl) fontEl.value = styles[`col${i}Font`] || '';
+            if (headingColorEl) headingColorEl.value = styles[`col${i}HeadingColor`] || '#000000';
+            if (headingBgEl) headingBgEl.value = styles[`col${i}HeadingBg`] || '#f8f9fa';
+            if (dataColorEl) dataColorEl.value = styles[`col${i}DataColor`] || '#000000';
+          }
+        }
+      }
+    }
+
+    // Update preview with current styles
+    function updatePreview() {
+      const header = document.getElementById('previewHeader');
+      const body = document.getElementById('previewBody');
+      const preview = document.getElementById('sectionPreview');
+      
+      if (!header || !body) return;
+
+      const fontFamily = document.getElementById('fontFamily').value;
+      const fontSize = document.getElementById('fontSize').value + 'px';
+      const titleTextColor = document.getElementById('titleTextColor').value;
+      const titleBgColor = document.getElementById('titleBgColor').value;
+      const bodyTextColor = document.getElementById('bodyTextColor').value;
+      const bodyBgColor = document.getElementById('bodyBgColor').value;
+      const tableHeadingText = document.getElementById('tableHeadingText').value;
+      const tableHeadingBg = document.getElementById('tableHeadingBg').value;
+      const tableRowText = document.getElementById('tableRowText').value;
+      const tableOddRowBg = document.getElementById('tableOddRowBg').value;
+      const tableEvenRowBg = document.getElementById('tableEvenRowBg').value;
+
+      // Apply header styles
+      header.style.fontFamily = fontFamily;
+      header.style.fontSize = fontSize;
+      header.style.color = titleTextColor;
+      header.style.backgroundColor = titleBgColor;
+
+      // Apply body styles
+      body.style.fontFamily = fontFamily;
+      body.style.fontSize = fontSize;
+      body.style.color = bodyTextColor;
+      body.style.backgroundColor = bodyBgColor;
+
+      // Apply to all text elements in body (excluding table elements)
+      const textElements = body.querySelectorAll('p, span:not(td span):not(th span)');
+      textElements.forEach(el => {
+        el.style.fontFamily = fontFamily;
+        const hasInlineColor = el.getAttribute('style') && el.getAttribute('style').includes('color');
+        const isSpecialColor = el.style.color === 'rgb(102, 102, 102)' || 
+                               el.style.color === 'rgb(153, 153, 153)' ||
+                               el.style.color === '#666' ||
+                               el.style.color === '#999';
+        
+        if (!hasInlineColor || !isSpecialColor) {
+          el.style.color = bodyTextColor;
+        }
+      });
+
+      // Apply table styles
+      const tables = body.querySelectorAll('table');
+      tables.forEach(table => {
+        // Check if this is a questions table (Fire Safety)
+        const isQuestionsTable = table.classList.contains('questions-table');
+        
+        // Style table headers
+        const ths = table.querySelectorAll('th');
+        ths.forEach((th, index) => {
+          if (isQuestionsTable && th.hasAttribute('data-col')) {
+            const colNum = th.getAttribute('data-col');
+            const colHeadingColor = document.getElementById(`col${colNum}HeadingColor`)?.value;
+            const colHeadingBg = document.getElementById(`col${colNum}HeadingBg`)?.value;
+            const colFont = document.getElementById(`col${colNum}Font`)?.value;
+            
+            if (colHeadingColor) th.style.color = colHeadingColor;
+            if (colHeadingBg) th.style.backgroundColor = colHeadingBg;
+            if (colFont) th.style.fontFamily = colFont;
+          } else {
+            th.style.color = tableHeadingText;
+            th.style.backgroundColor = tableHeadingBg;
+            th.style.fontFamily = fontFamily;
+          }
+        });
+
+        // Style table rows
+        const tbody = table.querySelector('tbody');
+        if (tbody) {
+          const rows = tbody.querySelectorAll('tr');
+          rows.forEach((row, index) => {
+            const tds = row.querySelectorAll('td');
+            tds.forEach(td => {
+              if (isQuestionsTable && td.hasAttribute('data-col')) {
+                const colNum = td.getAttribute('data-col');
+                const colDataColor = document.getElementById(`col${colNum}DataColor`)?.value;
+                const colFont = document.getElementById(`col${colNum}Font`)?.value;
+                
+                // Don't override special color classes
+                if (!td.classList.contains('YesColor') && 
+                    !td.classList.contains('NoColor') && 
+                    !td.classList.contains('NaColor')) {
+                  if (colDataColor) td.style.color = colDataColor;
+                }
+                if (colFont) td.style.fontFamily = colFont;
+              } else {
+                td.style.color = tableRowText;
+                td.style.fontFamily = fontFamily;
+              }
+              
+              // Alternate row backgrounds
+              if (index % 2 === 0) {
+                td.style.backgroundColor = tableOddRowBg;
+              } else {
+                td.style.backgroundColor = tableEvenRowBg;
+              }
+            });
+          });
+        }
+      });
+    }
+
+    // Save styles to localStorage
+    function saveStyles() {
+      const styles = {
+        fontFamily: document.getElementById('fontFamily').value,
+        fontSize: parseInt(document.getElementById('fontSize').value),
+        titleTextColor: document.getElementById('titleTextColor').value,
+        titleBgColor: document.getElementById('titleBgColor').value,
+        bodyTextColor: document.getElementById('bodyTextColor').value,
+        bodyBgColor: document.getElementById('bodyBgColor').value,
+        tableHeadingText: document.getElementById('tableHeadingText').value,
+        tableHeadingBg: document.getElementById('tableHeadingBg').value,
+        tableRowText: document.getElementById('tableRowText').value,
+        tableOddRowBg: document.getElementById('tableOddRowBg').value,
+        tableEvenRowBg: document.getElementById('tableEvenRowBg').value
+      };
+
+      // Save column-specific styles for Fire Safety and Classification
+      if (sectionId === 'fireSafety') {
+        for (let i = 1; i <= 5; i++) {
+          styles[`col${i}Font`] = document.getElementById(`col${i}Font`)?.value || '';
+          styles[`col${i}HeadingColor`] = document.getElementById(`col${i}HeadingColor`)?.value || '#000000';
+          styles[`col${i}HeadingBg`] = document.getElementById(`col${i}HeadingBg`)?.value || '#f8f9fa';
+          styles[`col${i}DataColor`] = document.getElementById(`col${i}DataColor`)?.value || '#000000';
+        }
+      } else if (sectionId === 'classification') {
+        for (let i = 1; i <= 2; i++) {
+          styles[`col${i}Font`] = document.getElementById(`col${i}Font`)?.value || '';
+          styles[`col${i}HeadingColor`] = document.getElementById(`col${i}HeadingColor`)?.value || '#000000';
+          styles[`col${i}HeadingBg`] = document.getElementById(`col${i}HeadingBg`)?.value || '#f8f9fa';
+          styles[`col${i}DataColor`] = document.getElementById(`col${i}DataColor`)?.value || '#000000';
+        }
+      }
+
+      localStorage.setItem(`sectionStyles_${sectionId}`, JSON.stringify(styles));
+
+      // Show success message
+      const successMsg = document.getElementById('successMessage');
+      successMsg.classList.add('show');
+      setTimeout(() => {
+        successMsg.classList.remove('show');
+      }, 3000);
+    }
+
+    // Reset styles to defaults
+    function resetStyles() {
+      if (confirm('Are you sure you want to reset all styles to default?')) {
+        document.getElementById('fontFamily').value = defaultStyles.fontFamily;
+        document.getElementById('fontSize').value = defaultStyles.fontSize;
+        document.getElementById('titleTextColor').value = defaultStyles.titleTextColor;
+        document.getElementById('titleBgColor').value = defaultStyles.titleBgColor;
+        document.getElementById('bodyTextColor').value = defaultStyles.bodyTextColor;
+        document.getElementById('bodyBgColor').value = defaultStyles.bodyBgColor;
+        document.getElementById('tableHeadingText').value = defaultStyles.tableHeadingText;
+        document.getElementById('tableHeadingBg').value = defaultStyles.tableHeadingBg;
+        document.getElementById('tableRowText').value = defaultStyles.tableRowText;
+        document.getElementById('tableOddRowBg').value = defaultStyles.tableOddRowBg;
+        document.getElementById('tableEvenRowBg').value = defaultStyles.tableEvenRowBg;
+        
+        updatePreview();
+        
+        // Remove saved styles
+        localStorage.removeItem(`sectionStyles_${sectionId}`);
+      }
+    }
+
+    // Go back to section manager
+    function goBack() {
+      window.location.href = 'section-manager.html';
+    }
+
+    // Panel functions (panel is always visible)
+    function openStyleModal() {
+      // Sync panel inputs with current values
+      document.getElementById('modalFontFamily').value = document.getElementById('fontFamily').value;
+      document.getElementById('modalFontSize').value = document.getElementById('fontSize').value;
+      document.getElementById('modalTitleTextColor').value = document.getElementById('titleTextColor').value;
+      document.getElementById('modalTitleBgColor').value = document.getElementById('titleBgColor').value;
+      document.getElementById('modalBodyTextColor').value = document.getElementById('bodyTextColor').value;
+      document.getElementById('modalBodyBgColor').value = document.getElementById('bodyBgColor').value;
+      document.getElementById('modalTableHeadingText').value = document.getElementById('tableHeadingText').value;
+      document.getElementById('modalTableHeadingBg').value = document.getElementById('tableHeadingBg').value;
+      document.getElementById('modalTableRowText').value = document.getElementById('tableRowText').value;
+      document.getElementById('modalTableOddRowBg').value = document.getElementById('tableOddRowBg').value;
+      document.getElementById('modalTableEvenRowBg').value = document.getElementById('tableEvenRowBg').value;
+      
+      // Panel is always visible, just ensure it's shown
+      document.getElementById('styleModal').classList.add('show');
+    }
+
+    function closeStyleModal() {
+      // Panel remains visible, no need to hide
+    }
+
+    function syncModalToMain() {
+      // Sync modal values back to hidden main inputs
+      document.getElementById('fontFamily').value = document.getElementById('modalFontFamily').value;
+      document.getElementById('fontSize').value = document.getElementById('modalFontSize').value;
+      document.getElementById('titleTextColor').value = document.getElementById('modalTitleTextColor').value;
+      document.getElementById('titleBgColor').value = document.getElementById('modalTitleBgColor').value;
+      document.getElementById('bodyTextColor').value = document.getElementById('modalBodyTextColor').value;
+      document.getElementById('bodyBgColor').value = document.getElementById('modalBodyBgColor').value;
+      document.getElementById('tableHeadingText').value = document.getElementById('modalTableHeadingText').value;
+      document.getElementById('tableHeadingBg').value = document.getElementById('modalTableHeadingBg').value;
+      document.getElementById('tableRowText').value = document.getElementById('modalTableRowText').value;
+      document.getElementById('tableOddRowBg').value = document.getElementById('modalTableOddRowBg').value;
+      document.getElementById('tableEvenRowBg').value = document.getElementById('modalTableEvenRowBg').value;
+    }
+
+    function resetModalStyles() {
+      if (confirm('Are you sure you want to reset to default styles?')) {
+        document.getElementById('modalFontFamily').value = defaultStyles.fontFamily;
+        document.getElementById('modalFontSize').value = defaultStyles.fontSize;
+        document.getElementById('modalTitleTextColor').value = defaultStyles.titleTextColor;
+        document.getElementById('modalTitleBgColor').value = defaultStyles.titleBgColor;
+        document.getElementById('modalBodyTextColor').value = defaultStyles.bodyTextColor;
+        document.getElementById('modalBodyBgColor').value = defaultStyles.bodyBgColor;
+        document.getElementById('modalTableHeadingText').value = defaultStyles.tableHeadingText;
+        document.getElementById('modalTableHeadingBg').value = defaultStyles.tableHeadingBg;
+        document.getElementById('modalTableRowText').value = defaultStyles.tableRowText;
+        document.getElementById('modalTableOddRowBg').value = defaultStyles.tableOddRowBg;
+        document.getElementById('modalTableEvenRowBg').value = defaultStyles.tableEvenRowBg;
+        
+        syncModalToMain();
+        updatePreview();
+      }
+    }
+
+    function saveModalStyles() {
+      syncModalToMain();
+      saveStyles();
+      closeStyleModal();
+    }
+
+    // Close modal when clicking outside
+    document.addEventListener('click', function(event) {
+      const modal = document.getElementById('styleModal');
+      if (event.target === modal) {
+        closeStyleModal();
+      }
+    });
+
+    // Title editing functions
+    function focusTitle() {
+      const titleElement = document.getElementById('sectionTitleDisplay');
+      if (titleElement) {
+        titleElement.focus();
+        // Select all text
+        const range = document.createRange();
+        range.selectNodeContents(titleElement);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }
+
+    function saveTitleChange() {
+      const titleElement = document.getElementById('sectionTitleDisplay');
+      if (titleElement) {
+        const newTitle = titleElement.textContent.trim();
+        if (newTitle) {
+          // Save to localStorage
+          localStorage.setItem(`sectionTitle_${sectionId}`, newTitle);
+          // Update page title
+          document.getElementById('sectionTitle').textContent = newTitle;
+          document.title = `${newTitle} Style Editor`;
+        }
+      }
+    }
+
+    // Load custom title if exists
+    function loadCustomTitle() {
+      const savedTitle = localStorage.getItem(`sectionTitle_${sectionId}`);
+      if (savedTitle) {
+        const titleElement = document.getElementById('sectionTitleDisplay');
+        if (titleElement) {
+          titleElement.textContent = savedTitle;
+        }
+        document.getElementById('sectionTitle').textContent = savedTitle;
+        document.title = `${savedTitle} Style Editor`;
+      }
+    }
+
+    // Load saved table headings
+    function loadTableHeadings() {
+      const headings = JSON.parse(localStorage.getItem('tableHeadings') || '{}');
+      
+      // Apply saved headings to column heading spans
+      document.querySelectorAll('.column-heading-text').forEach(element => {
+        const section = element.getAttribute('data-section');
+        const column = element.getAttribute('data-column');
+        
+        if (headings[section] && headings[section][column]) {
+          element.textContent = headings[section][column];
+        }
+      });
+    }
+
+    // Column Style Modal Functions
+    let currentColumnNum = null;
+
+    function openColumnStyleModal(colNum, colName) {
+      currentColumnNum = colNum;
+      document.getElementById('columnModalTitle').textContent = colName;
+      
+      // Load current heading name
+      const headings = JSON.parse(localStorage.getItem('tableHeadings') || '{}');
+      const currentHeading = headings[sectionId] && headings[sectionId][`col${colNum}`] ? headings[sectionId][`col${colNum}`] : colName;
+      document.getElementById('columnHeadingName').value = currentHeading;
+      
+      // Load current values for this column
+      const savedStyles = localStorage.getItem(`sectionStyles_${sectionId}`);
+      if (savedStyles) {
+        const styles = JSON.parse(savedStyles);
+        document.getElementById('columnFont').value = styles[`col${colNum}Font`] || '';
+        document.getElementById('columnHeadingColor').value = styles[`col${colNum}HeadingColor`] || '#000000';
+        document.getElementById('columnHeadingBg').value = styles[`col${colNum}HeadingBg`] || '#f8f9fa';
+        document.getElementById('columnDataColor').value = styles[`col${colNum}DataColor`] || '#000000';
+      } else {
+        document.getElementById('columnFont').value = '';
+        document.getElementById('columnHeadingColor').value = '#000000';
+        document.getElementById('columnHeadingBg').value = '#f8f9fa';
+        document.getElementById('columnDataColor').value = '#000000';
+      }
+      
+      // Hide style modal and show column modal
+      document.getElementById('styleModal').style.display = 'none';
+      document.getElementById('columnStyleModal').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeColumnStyleModal() {
+      document.getElementById('columnStyleModal').classList.remove('show');
+      // Show style modal again
+      document.getElementById('styleModal').style.display = 'block';
+      document.body.style.overflow = '';
+      currentColumnNum = null;
+    }
+
+    function applyColumnStyles() {
+      if (!currentColumnNum) return;
+      
+      // Save heading name
+      const newHeadingName = document.getElementById('columnHeadingName').value.trim();
+      if (newHeadingName) {
+        const headings = JSON.parse(localStorage.getItem('tableHeadings') || '{}');
+        if (!headings[sectionId]) {
+          headings[sectionId] = {};
+        }
+        headings[sectionId][`col${currentColumnNum}`] = newHeadingName;
+        localStorage.setItem('tableHeadings', JSON.stringify(headings));
+        
+        // Update the heading text in the preview
+        const headingSpan = document.querySelector(`[data-section="${sectionId}"][data-column="col${currentColumnNum}"]`);
+        if (headingSpan) {
+          headingSpan.textContent = newHeadingName;
+        }
+      }
+      
+      // Load existing styles
+      const savedStyles = localStorage.getItem(`sectionStyles_${sectionId}`);
+      const styles = savedStyles ? JSON.parse(savedStyles) : {};
+      
+      // Update this column's styles
+      styles[`col${currentColumnNum}Font`] = document.getElementById('columnFont').value;
+      styles[`col${currentColumnNum}HeadingColor`] = document.getElementById('columnHeadingColor').value;
+      styles[`col${currentColumnNum}HeadingBg`] = document.getElementById('columnHeadingBg').value;
+      styles[`col${currentColumnNum}DataColor`] = document.getElementById('columnDataColor').value;
+      
+      // Save back to localStorage
+      localStorage.setItem(`sectionStyles_${sectionId}`, JSON.stringify(styles));
+      
+      // Update the hidden form fields if they exist
+      const fontEl = document.getElementById(`col${currentColumnNum}Font`);
+      const headingColorEl = document.getElementById(`col${currentColumnNum}HeadingColor`);
+      const headingBgEl = document.getElementById(`col${currentColumnNum}HeadingBg`);
+      const dataColorEl = document.getElementById(`col${currentColumnNum}DataColor`);
+      
+      if (fontEl) fontEl.value = styles[`col${currentColumnNum}Font`];
+      if (headingColorEl) headingColorEl.value = styles[`col${currentColumnNum}HeadingColor`];
+      if (headingBgEl) headingBgEl.value = styles[`col${currentColumnNum}HeadingBg`];
+      if (dataColorEl) dataColorEl.value = styles[`col${currentColumnNum}DataColor`];
+      
+      // Update preview
+      updatePreview();
+      
+      // Close modal
+      closeColumnStyleModal();
+    }
+
+    function resetColumnStyles() {
+      if (!currentColumnNum) return;
+      
+      if (confirm('Reset this column to default styles?')) {
+        document.getElementById('columnFont').value = '';
+        document.getElementById('columnHeadingColor').value = '#000000';
+        document.getElementById('columnHeadingBg').value = '#f8f9fa';
+        document.getElementById('columnDataColor').value = '#000000';
+        updatePreview();
+      }
+    }
+
+    // Close column modal when clicking outside
+    document.addEventListener('click', function(event) {
+      const columnModal = document.getElementById('columnStyleModal');
+      if (event.target === columnModal) {
+        closeColumnStyleModal();
+      }
+    });
+  </script>
+</body>
+
+</html>

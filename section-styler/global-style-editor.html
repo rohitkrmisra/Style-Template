@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <title>Global Header Style Editor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      margin: 0;
+      padding: 0;
+    }
+
+    .editor-header {
+      background: linear-gradient(135deg, #5cc6a3 0%, #4ab592 100%);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(92, 198, 163, 0.3);
+    }
+
+    .editor-header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .editor-header h1 i {
+      margin-right: 10px;
+    }
+
+    .btn-back {
+      background-color: white;
+      color: #5cc6a3;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-back:hover {
+      background-color: #f0f0f0;
+      transform: translateY(-2px);
+    }
+
+    .editor-container {
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .style-panel {
+      width: 350px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      position: sticky;
+      top: 20px;
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+    }
+
+    .style-panel h2 {
+      color: #5cc6a3;
+      font-size: 20px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #5cc6a3;
+    }
+
+    .style-group {
+      margin-bottom: 25px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .style-group h3 {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .style-row {
+      margin-bottom: 15px;
+    }
+
+    .style-row label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .style-row input[type="color"] {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .style-row select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .style-row input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .preview-panel {
+      width: 75%;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+    }
+
+    .preview-panel h2 {
+      color: #5cc6a3;
+      font-size: 20px;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #5cc6a3;
+    }
+
+    .section-preview {
+      border: 2px dashed #e0e0e0;
+      border-radius: 8px;
+      padding: 30px;
+      min-height: 300px;
+      background: white;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-save {
+      flex: 1;
+      background-color: #5cc6a3;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-save:hover {
+      background-color: #4ab592;
+      transform: translateY(-2px);
+    }
+
+    .btn-reset {
+      flex: 1;
+      background-color: #6c757d;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-reset:hover {
+      background-color: #5a6268;
+      transform: translateY(-2px);
+    }
+
+    .success-message {
+      background-color: #d4edda;
+      color: #155724;
+      padding: 15px;
+      border-radius: 5px;
+      margin-top: 15px;
+      display: none;
+      text-align: center;
+    }
+
+    .success-message.show {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Preview Elements */
+    .preview-element {
+      margin: 20px 0;
+      padding: 15px;
+      border: 1px solid #e0e0e0;
+      border-radius: 5px;
+      background: #fafafa;
+    }
+
+    .preview-element label {
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 5px;
+      display: block;
+      font-weight: 600;
+    }
+
+    .preview-text {
+      font-size: 24px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    /* Element Palette Icon */
+    .element-palette-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #5cc6a3;
+      font-size: 16px;
+      padding: 5px;
+      margin-left: 8px;
+      transition: all 0.3s ease;
+      vertical-align: middle;
+    }
+
+    .element-palette-icon:hover {
+      color: #4ab592;
+      transform: scale(1.2);
+    }
+
+    /* Preview Text with Palette Icons */
+    .preview-text-with-icon {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Style Editor Side Panel */
+    .style-editor-panel {
+      width: 25%;
+      background: white;
+      box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+      padding: 20px;
+      overflow-y: auto;
+      max-height: calc(100vh - 120px);
+      position: sticky;
+      top: 20px;
+    }
+
+    .style-editor-panel.open {
+      /* Panel is always visible, no need to toggle */
+    }
+
+    .style-editor-header {
+      background: linear-gradient(135deg, #5cc6a3 0%, #4ab592 100%);
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .style-editor-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .style-editor-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 32px;
+      cursor: pointer;
+      line-height: 1;
+      transition: transform 0.2s;
+    }
+
+    .style-editor-close:hover {
+      transform: rotate(90deg);
+    }
+
+    .style-editor-body {
+      padding: 20px;
+    }
+
+    .editor-style-group {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .editor-style-group h4 {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .editor-style-row {
+      margin-bottom: 15px;
+    }
+
+    .editor-style-row label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .editor-style-row input[type="color"],
+    .editor-style-row select,
+    .editor-style-row input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .editor-style-row input[type="color"] {
+      height: 40px;
+      cursor: pointer;
+    }
+
+    .editor-action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-editor-save,
+    .btn-editor-reset {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-editor-save {
+      background-color: #5cc6a3;
+      color: white;
+    }
+
+    .btn-editor-save:hover {
+      background-color: #4ab592;
+    }
+
+    .btn-editor-reset {
+      background-color: #6c757d;
+      color: white;
+    }
+
+    .btn-editor-reset:hover {
+      background-color: #5a6268;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="editor-header">
+    <h1><i class="fas fa-palette"></i> Global Header Styles</h1>
+    <button class="btn-back" onclick="goBack()">
+      <i class="fas fa-arrow-left"></i> Back to Manager
+    </button>
+  </div>
+
+  <div class="editor-container">
+    <!-- Preview Panel -->
+    <div class="preview-panel">
+      <h2><i class="fas fa-eye"></i> Live Preview</h2>
+      <div class="section-preview">
+        <div class="preview-element">
+          <label>Client Name:</label>
+          <div class="preview-text-with-icon">
+            <div class="preview-text" id="previewClientName">SAMPLE CLIENT NAME</div>
+            <button class="element-palette-icon" onclick="openElementStyleEditor('clientName', 'Client Name')" title="Customize Client Name">
+              <i class="fas fa-palette"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-element">
+          <label>Audit Type:</label>
+          <div class="preview-text-with-icon">
+            <div class="preview-text" id="previewAuditType">AUDIT TYPE</div>
+            <button class="element-palette-icon" onclick="openElementStyleEditor('auditType', 'Audit Type')" title="Customize Audit Type">
+              <i class="fas fa-palette"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-element">
+          <label>Location & Date:</label>
+          <div class="preview-text-with-icon">
+            <div class="preview-text" id="previewLocationDate">Location Name<br>January 23, 2026</div>
+            <button class="element-palette-icon" onclick="openElementStyleEditor('locationDate', 'Location & Date')" title="Customize Location & Date">
+              <i class="fas fa-palette"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-element">
+          <label>Percentage:</label>
+          <div class="preview-text-with-icon">
+            <div class="preview-text" id="previewPercentage">33.33%</div>
+            <button class="element-palette-icon" onclick="openElementStyleEditor('percentage', 'Percentage')" title="Customize Percentage">
+              <i class="fas fa-palette"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-element">
+          <label>Score:</label>
+          <div class="preview-text-with-icon">
+            <div class="preview-text" id="previewScore">(4.0/12.0)</div>
+            <button class="element-palette-icon" onclick="openElementStyleEditor('score', 'Score')" title="Customize Score">
+              <i class="fas fa-palette"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Style Editor Side Panel -->
+    <div id="styleEditorPanel" class="style-editor-panel">
+    <div class="style-editor-header">
+      <h3><i class="fas fa-sliders-h"></i> <span id="editorElementTitle">Element</span> Styles</h3>
+      <button class="style-editor-close" onclick="closeElementStyleEditor()">&times;</button>
+    </div>
+    <div class="style-editor-body">
+      <!-- Font Settings -->
+      <div class="editor-style-group">
+        <h4><i class="fas fa-font"></i> Font Settings</h4>
+        <div class="editor-style-row">
+          <label for="editorFontFamily">Font Family</label>
+          <select id="editorFontFamily" onchange="updateElementPreview()">
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="'Times New Roman', serif">Times New Roman</option>
+            <option value="'Courier New', monospace">Courier New</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="Verdana, sans-serif">Verdana</option>
+            <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+            <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+            <option value="Impact, sans-serif">Impact</option>
+            <option value="Tahoma, sans-serif">Tahoma</option>
+          </select>
+        </div>
+        <div class="editor-style-row">
+          <label for="editorFontSize">Font Size (px)</label>
+          <input type="number" id="editorFontSize" min="8" max="72" value="24" onchange="updateElementPreview()">
+        </div>
+      </div>
+
+      <!-- Color Settings -->
+      <div class="editor-style-group">
+        <h4><i class="fas fa-palette"></i> Color</h4>
+        <div class="editor-style-row">
+          <label for="editorColor">Text Color</label>
+          <input type="color" id="editorColor" value="#000000" onchange="updateElementPreview()">
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="editor-action-buttons">
+        <button class="btn-editor-save" onclick="saveElementStyles()">
+          <i class="fas fa-save"></i> Apply
+        </button>
+        <button class="btn-editor-reset" onclick="resetElementStyles()">
+          <i class="fas fa-undo"></i> Reset
+        </button>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <script>
+    let currentEditingElement = null;
+    // Default styles
+    const defaultStyles = {
+      clientNameFont: 'Arial, sans-serif',
+      clientNameSize: 24,
+      clientNameColor: '#000000',
+      auditTypeFont: 'Arial, sans-serif',
+      auditTypeSize: 20,
+      auditTypeColor: '#000000',
+      locationDateFont: 'Arial, sans-serif',
+      locationDateSize: 16,
+      locationDateColor: '#000000',
+      percentageFont: 'Arial, sans-serif',
+      percentageSize: 18,
+      percentageColor: '#000000',
+      scoreFont: 'Arial, sans-serif',
+      scoreSize: 16,
+      scoreColor: '#000000'
+    };
+
+    // Initialize page
+    window.addEventListener('DOMContentLoaded', function() {
+      loadStyles();
+      updatePreview();
+    });
+
+    // Load saved styles from localStorage
+    function loadStyles() {
+      const savedStyles = localStorage.getItem('globalHeaderStyles');
+      if (savedStyles) {
+        const styles = JSON.parse(savedStyles);
+        Object.keys(defaultStyles).forEach(key => {
+          const element = document.getElementById(key);
+          if (element) {
+            element.value = styles[key] || defaultStyles[key];
+          }
+        });
+      }
+    }
+
+    // Update preview with current styles
+    function updatePreview() {
+      // Client Name
+      const clientName = document.getElementById('previewClientName');
+      clientName.style.fontFamily = document.getElementById('clientNameFont').value;
+      clientName.style.fontSize = document.getElementById('clientNameSize').value + 'px';
+      clientName.style.color = document.getElementById('clientNameColor').value;
+
+      // Audit Type
+      const auditType = document.getElementById('previewAuditType');
+      auditType.style.fontFamily = document.getElementById('auditTypeFont').value;
+      auditType.style.fontSize = document.getElementById('auditTypeSize').value + 'px';
+      auditType.style.color = document.getElementById('auditTypeColor').value;
+
+      // Location & Date
+      const locationDate = document.getElementById('previewLocationDate');
+      locationDate.style.fontFamily = document.getElementById('locationDateFont').value;
+      locationDate.style.fontSize = document.getElementById('locationDateSize').value + 'px';
+      locationDate.style.color = document.getElementById('locationDateColor').value;
+
+      // Percentage
+      const percentage = document.getElementById('previewPercentage');
+      percentage.style.fontFamily = document.getElementById('percentageFont').value;
+      percentage.style.fontSize = document.getElementById('percentageSize').value + 'px';
+      percentage.style.color = document.getElementById('percentageColor').value;
+
+      // Score
+      const score = document.getElementById('previewScore');
+      score.style.fontFamily = document.getElementById('scoreFont').value;
+      score.style.fontSize = document.getElementById('scoreSize').value + 'px';
+      score.style.color = document.getElementById('scoreColor').value;
+    }
+
+    // Save styles to localStorage
+    function saveStyles() {
+      const styles = {};
+      Object.keys(defaultStyles).forEach(key => {
+        const element = document.getElementById(key);
+        if (element) {
+          if (key.includes('Size')) {
+            styles[key] = parseInt(element.value);
+          } else {
+            styles[key] = element.value;
+          }
+        }
+      });
+
+      localStorage.setItem('globalHeaderStyles', JSON.stringify(styles));
+
+      // Show success message
+      const successMsg = document.getElementById('successMessage');
+      successMsg.classList.add('show');
+      setTimeout(() => {
+        successMsg.classList.remove('show');
+      }, 3000);
+    }
+
+    // Reset styles to defaults
+    function resetStyles() {
+      if (confirm('Are you sure you want to reset all styles to default?')) {
+        Object.keys(defaultStyles).forEach(key => {
+          const element = document.getElementById(key);
+          if (element) {
+            element.value = defaultStyles[key];
+          }
+        });
+        
+        updatePreview();
+        
+        // Remove saved styles
+        localStorage.removeItem('globalHeaderStyles');
+      }
+    }
+
+    // Go back to section manager
+    function goBack() {
+      window.location.href = 'section-manager.html';
+    }
+
+    // Open element style editor side panel
+    function openElementStyleEditor(elementType, elementName) {
+      currentEditingElement = elementType;
+      document.getElementById('editorElementTitle').textContent = elementName;
+      
+      // Load existing styles
+      const savedStyles = localStorage.getItem('globalHeaderStyles');
+      const styles = savedStyles ? JSON.parse(savedStyles) : {};
+      
+      // Set current values
+      const fontKey = `${elementType}Font`;
+      const sizeKey = `${elementType}Size`;
+      const colorKey = `${elementType}Color`;
+      
+      document.getElementById('editorFontFamily').value = styles[fontKey] || defaultStyles[fontKey];
+      document.getElementById('editorFontSize').value = styles[sizeKey] || defaultStyles[sizeKey];
+      document.getElementById('editorColor').value = styles[colorKey] || defaultStyles[colorKey];
+      
+      // Open panel
+      document.getElementById('styleEditorPanel').classList.add('open');
+    }
+
+    function closeElementStyleEditor() {
+      document.getElementById('styleEditorPanel').classList.remove('open');
+      currentEditingElement = null;
+    }
+
+    function updateElementPreview() {
+      if (!currentEditingElement) return;
+      
+      const font = document.getElementById('editorFontFamily').value;
+      const size = document.getElementById('editorFontSize').value;
+      const color = document.getElementById('editorColor').value;
+      
+      // Update preview
+      const previewId = `preview${currentEditingElement.charAt(0).toUpperCase() + currentEditingElement.slice(1)}`;
+      const previewElement = document.getElementById(previewId);
+      if (previewElement) {
+        previewElement.style.fontFamily = font;
+        previewElement.style.fontSize = size + 'px';
+        previewElement.style.color = color;
+      }
+    }
+
+    function saveElementStyles() {
+      if (!currentEditingElement) return;
+      
+      const font = document.getElementById('editorFontFamily').value;
+      const size = document.getElementById('editorFontSize').value;
+      const color = document.getElementById('editorColor').value;
+      
+      // Load existing styles
+      const savedStyles = localStorage.getItem('globalHeaderStyles');
+      const styles = savedStyles ? JSON.parse(savedStyles) : {};
+      
+      // Update styles
+      const fontKey = `${currentEditingElement}Font`;
+      const sizeKey = `${currentEditingElement}Size`;
+      const colorKey = `${currentEditingElement}Color`;
+      
+      styles[fontKey] = font;
+      styles[sizeKey] = parseInt(size);
+      styles[colorKey] = color;
+      
+      // Save to localStorage
+      localStorage.setItem('globalHeaderStyles', JSON.stringify(styles));
+      
+      // Update the left panel controls as well
+      document.getElementById(fontKey).value = font;
+      document.getElementById(sizeKey).value = size;
+      document.getElementById(colorKey).value = color;
+      
+      // Show success message
+      const successMsg = document.getElementById('successMessage');
+      successMsg.classList.add('show');
+      setTimeout(() => successMsg.classList.remove('show'), 2000);
+      
+      // Update preview
+      updateElementPreview();
+      
+      // Close panel
+      closeElementStyleEditor();
+    }
+
+    function resetElementStyles() {
+      if (!currentEditingElement) return;
+      
+      const fontKey = `${currentEditingElement}Font`;
+      const sizeKey = `${currentEditingElement}Size`;
+      const colorKey = `${currentEditingElement}Color`;
+      
+      // Reset to defaults
+      document.getElementById('editorFontFamily').value = defaultStyles[fontKey];
+      document.getElementById('editorFontSize').value = defaultStyles[sizeKey];
+      document.getElementById('editorColor').value = defaultStyles[colorKey];
+      
+      updateElementPreview();
+    }
+
+    // Load and apply saved styles to live preview on page load
+    function loadSavedStylesToPreview() {
+      const savedStyles = localStorage.getItem('globalHeaderStyles');
+      if (!savedStyles) return;
+      
+      const styles = JSON.parse(savedStyles);
+      const elements = ['clientName', 'auditType', 'locationDate', 'percentage', 'score'];
+      
+      elements.forEach(elementType => {
+        const fontKey = `${elementType}Font`;
+        const sizeKey = `${elementType}Size`;
+        const colorKey = `${elementType}Color`;
+        
+        const previewId = `preview${elementType.charAt(0).toUpperCase() + elementType.slice(1)}`;
+        const previewElement = document.getElementById(previewId);
+        
+        if (previewElement && styles[fontKey]) {
+          previewElement.style.fontFamily = styles[fontKey];
+          previewElement.style.fontSize = styles[sizeKey] + 'px';
+          previewElement.style.color = styles[colorKey];
+        }
+      });
+    }
+
+    // Load saved styles on page load
+    window.addEventListener('DOMContentLoaded', function() {
+      loadSavedStylesToPreview();
+    });
+
+    // Close panel when clicking outside
+    document.addEventListener('click', function(event) {
+      const panel = document.getElementById('styleEditorPanel');
+      const target = event.target;
+      
+      if (panel.classList.contains('open') && 
+          !panel.contains(target) && 
+          !target.closest('.element-palette-icon')) {
+        closeElementStyleEditor();
+      }
+    });
+  </script>
+</body>
+
+</html>

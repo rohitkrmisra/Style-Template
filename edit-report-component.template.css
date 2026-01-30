@@ -1,0 +1,329 @@
+.EditReport {
+  color: #1b2c57;
+}
+.EditReport .UploadLogo {
+  background: #ffffff;
+  border: 1px solid #979797;
+  border-radius: 8px;
+  width: 100px;
+  height: 100px;
+  display: inline-block;
+  cursor: pointer;
+  text-align: center;
+  padding-top: 26px;
+}
+.EditReport .UploadedLogo {
+  background: #ffffff;
+  border: 1px solid #979797;
+  border-radius: 8px;
+  width: 100px;
+  height: 100px;
+  display: inline-block;
+  position: relative;
+  text-align: center;
+}
+.EditReport .UploadedLogo img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.EditReport .UploadedLogo .LogoEidtIcon {
+  width: 24px;
+  height: 24px;
+  background-color: #fff;
+  border: 1px solid #979797;
+  position: absolute;
+  bottom: -10px;
+  left: 40px;
+  border-radius: 50%;
+  padding-top: 1px;
+}
+.EditReport .UploadedLogo .LogoEidtIcon i {
+  font-size: 11px;
+}
+.EditReport .RText1 {
+  font-size: 26px;
+}
+.EditReport .RText2 {
+  font-size: 20px;
+  color: #d12a37;
+}
+.EditReport .RText3 {
+  font-size: 18px;
+}
+.EditReport .RText4 {
+  font-size: 36px;
+  color: #6f6f6f;
+}
+.EditReport .RText5 {
+  font-size: 28px;
+  color: #6f6f6f;
+}
+.EditReport hr {
+  background-color: #1b2c57;
+  width: 100%;
+  pointer-events: none;
+  height: 2px;
+  margin: 18px 0;
+}
+.EditReport .HeadingBar {
+  background-color: #e0e2e8;
+  padding: 5px 10px;
+  font-size: 18px;
+  text-transform: uppercase;
+}
+.EditReport .HeadingBar .ArrowIcon {
+  display: inline-block;
+  margin-left: 10px;
+  cursor: pointer;
+}
+.EditReport .HeadingBar input {
+  background-color: #fff;
+  border: 0px;
+  color: #1b2c57;
+  font-size: 18px !important;
+  border-radius: 6px;
+  padding-left: 10px;
+  text-transform: uppercase;
+}
+.EditReport .SubHeading {
+  border-bottom: 1px solid #979797;
+  margin-bottom: 10px;
+  font-size: 16px;
+  padding-bottom: 8px;
+}
+.EditReport .EidtIcon {
+  width: 20px;
+  height: 20px;
+  background-color: #fff;
+  border: 1px solid #979797;
+  border-radius: 50%;
+  margin-left: 3px;
+  display: inline-block;
+  text-align: center;
+}
+.EditReport .EidtIcon i {
+  font-size: 10px;
+}
+.EditReport textarea {
+  border-color: #c4c4c4;
+  border-radius: 8px;
+  font-size: 16px;
+  color: #1b2c57;
+  padding: 10px;
+}
+.EditReport .Signature {
+  width: 300px;
+}
+.EditReport .Signature .Sign {
+  border-bottom: 1px solid #ddd;
+  height: 100px;
+  padding: 20px;
+  text-align: center;
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+.EditReport .Signature .SText1 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.EditReport .table {
+  font-size: 15px;
+  display: table;
+}
+.EditReport .table th {
+  background-color: #eae6dd !important;
+}
+.EditReport .table th input {
+  background-color: #fff;
+  border: 0px;
+  font-size: 16px;
+  border-radius: 5px;
+  padding: 3px 8px;
+}
+.EditReport .table td {
+  font-size: 15px !important;
+}
+.EditReport .table .YesColor {
+  color: #26c0a1;
+}
+.EditReport .table .NoColor {
+  color: #d24d57;
+}
+.EditReport .table .NaColor {
+  color: #dbb04f;
+}
+.EditReport .table .PreviousDate {
+  display: inline-block;
+  border-right: 1px solid #ddd;
+  padding: 0 10px;
+}
+.EditReport .table .PreviousDate span {
+  display: block;
+}
+.EditReport .Comments .CCol1 .CCLabel {
+  background-color: #f0f0f0;
+  padding: 8px;
+}
+.EditReport .Comments .CCol1 .CCLabel input {
+  background-color: #fff;
+  border: 0px;
+  font-size: 14px;
+  border-radius: 5px;
+  padding: 3px 8px;
+}
+.EditReport .Comments .CCol1 .CCValue {
+  color: #7e7e7e;
+  padding-left: 8px;
+}
+.EditReport .Comments .CCol2 {
+  background-color: #f0f0f0;
+  font-weight: 500;
+}
+.EditReport .Comments .CCol2 .CCLabel input {
+  background-color: #fff;
+  border: 0px;
+  font-size: 14px;
+  border-radius: 5px;
+  padding: 3px 8px;
+  width: calc(100% - 26px);
+}
+.EditReport .Comments .CCol2 .CCValue {
+  color: #7e7e7e;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 20px;
+  vertical-align: middle;
+  margin: 0px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch .slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+}
+
+.switch .slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 2px;
+  bottom: 1px;
+  background-color: white;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+}
+
+.switch input:checked + .slider {
+  background-color: #5cc6a3;
+}
+
+.switch input:focus + .slider {
+  box-shadow: 0 0 1px #5cc6a3;
+}
+
+.switch input:checked + .slider:before {
+  -webkit-transform: translateX(18px);
+  -ms-transform: translateX(18px);
+  transform: translateX(18px);
+}
+
+/* Rounded sliders */
+.switch .slider.round {
+  border-radius: 34px;
+}
+
+.switch .slider.round:before {
+  border-radius: 50%;
+}
+
+.EditReport-footer {
+  position: sticky;
+  background-color: #5cc6a3;
+  padding: 10px 70px 10px 15px;
+  width: 100%;
+  bottom: 29px;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  z-index: 0;
+}
+
+.preview-div {
+  background: rgba(0, 0, 0, 0.5);
+  position: fixed;
+  z-index: 9999;
+  top: 0px;
+  width: 100%;
+  height: 100%;
+  left: 0px;
+  right: 0px;
+}
+
+.preview-modal {
+  background: #fff;
+  position: absolute;
+  z-index: 99999;
+  width: 95vh;
+  height: 95vh;
+  top: auto;
+  border: 0px;
+  right: 0px;
+  left: 0px;
+  margin: 25px auto;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.close-btn {
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 999;
+  width: 25px;
+  height: 25px;
+  background: #333;
+  border-radius: 50%;
+  text-align: center;
+  padding: 6px;
+  color: #fff;
+}
+
+.preview-content {
+  overflow-y: auto;
+  overflow-x: hidden;
+  height: 100%;
+  width: 100%;
+  padding: 5px;
+}
+
+.slide-label {
+  padding-right: 1rem;
+}
+
+.slider-new {
+  padding-top: 1rem;
+}
+
+#leftlogo, #rightlogo {
+  display: none !important;
+}
+
+/*# sourceMappingURL=edit-report-component.template.css.map */

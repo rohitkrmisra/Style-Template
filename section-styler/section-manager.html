@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <title>Section Manager</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      padding: 20px;
+    }
+
+    .manager-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #5cc6a3;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .section-item {
+      background: #f8f9fa;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 15px 20px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+      cursor: move;
+    }
+
+    .section-item:hover {
+      border-color: #5cc6a3;
+      box-shadow: 0 2px 8px rgba(92, 198, 163, 0.2);
+    }
+
+    .section-item.dragging {
+      opacity: 0.5;
+      background-color: #e8f5e9;
+      border: 2px dashed #5cc6a3;
+    }
+
+    .section-item.drag-over {
+      border-top: 4px solid #5cc6a3;
+      margin-top: 10px;
+    }
+
+    .section-info {
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+
+    .drag-handle {
+      font-size: 24px;
+      color: #5cc6a3;
+      margin-right: 15px;
+      cursor: move;
+    }
+
+    .section-name {
+      font-weight: 600;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .section-controls {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked+.slider {
+      background-color: #5cc6a3;
+    }
+
+    input:checked+.slider:before {
+      transform: translateX(26px);
+    }
+
+    .action-buttons {
+      margin-top: 30px;
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .btn-custom {
+      padding: 12px 30px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-preview {
+      background-color: #5cc6a3;
+      color: white;
+    }
+
+    .btn-preview:hover {
+      background-color: #4ab592;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(92, 198, 163, 0.3);
+    }
+
+    .btn-reset {
+      background-color: #6c757d;
+      color: white;
+    }
+
+    .btn-reset:hover {
+      background-color: #5a6268;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+    }
+
+    .instructions {
+      background: #e8f5e9;
+      border-left: 4px solid #5cc6a3;
+      padding: 15px;
+      margin-bottom: 25px;
+      border-radius: 4px;
+    }
+
+    .instructions p {
+      margin: 0;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .instructions i {
+      color: #5cc6a3;
+      margin-right: 8px;
+    }
+
+    /* Style button for each section */
+    .btn-style {
+      background-color: #5cc6a3;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-style:hover {
+      background-color: #4ab592;
+      transform: translateY(-1px);
+    }
+
+    .btn-style i {
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="manager-container">
+    <div class="header">
+      <h1><i class="fas fa-cog"></i> Section Manager</h1>
+      <p>Select and arrange sections for your report</p>
+    </div>
+
+    <div class="instructions">
+      <p><i class="fas fa-info-circle"></i> <strong>Instructions:</strong> Toggle sections on/off, drag to reorder, click "Style" to customize individual sections, then click "Generate Report Preview"</p>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 20px;">
+      <button class="btn-custom btn-preview" onclick="openGlobalStyles()" style="background-color: #17a2b8; display: inline-flex; align-items: center; gap: 8px;">
+        <i class="fas fa-paint-brush"></i> Style Report Header (Client Name, Audit Type, etc.)
+      </button>
+    </div>
+
+    <div id="sectionsList">
+      <!-- Sections will be dynamically loaded here -->
+    </div>
+
+    <div class="action-buttons">      
+      <button class="btn-custom btn-reset" onclick="resetSections()">
+        <i class="fas fa-redo"></i> Reset Sections
+      </button>
+      <button class="btn-custom btn-reset" onclick="resetAllStyles()" style="background-color: #dc3545;">
+        <i class="fas fa-trash-alt"></i> Reset All Styles
+      </button>
+      <button class="btn-custom btn-preview" onclick="generatePreview()">
+        <i class="fas fa-eye"></i> Generate Report Preview
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Default sections configuration
+    const defaultSections = [
+      { id: 'classification', name: 'Classification', enabled: true },
+      { id: 'history', name: 'History', enabled: true },
+      { id: 'description', name: 'Description', enabled: true },
+      { id: 'fireSafety', name: 'Fire Safety', enabled: true },
+      { id: 'declaration', name: 'Declaration', enabled: true }
+    ];
+
+    let sections = [];
+    let draggedElement = null;
+
+    // Initialize on page load
+    window.addEventListener('DOMContentLoaded', function() {
+      loadSections();
+      renderSections();
+      initDragAndDrop();
+    });
+
+    // Load sections from localStorage or use defaults
+    function loadSections() {
+      const saved = localStorage.getItem('reportSections');
+      if (saved) {
+        sections = JSON.parse(saved);
+      } else {
+        sections = [...defaultSections];
+      }
+    }
+
+    // Save sections to localStorage
+    function saveSections() {
+      localStorage.setItem('reportSections', JSON.stringify(sections));
+    }
+
+    // Render sections in the UI
+    function renderSections() {
+      const container = document.getElementById('sectionsList');
+      container.innerHTML = '';
+
+      sections.forEach((section, index) => {
+        const sectionItem = document.createElement('div');
+        sectionItem.className = 'section-item';
+        sectionItem.draggable = true;
+        sectionItem.dataset.index = index;
+
+        sectionItem.innerHTML = `
+          <div class="section-info">
+            <div class="drag-handle">
+              <i class="fas fa-grip-vertical"></i>
+            </div>
+            <div class="section-name">${section.name}</div>
+          </div>
+          <div class="section-controls">
+            <button class="btn-style" onclick="openStyleEditor('${section.id}', '${section.name}')">
+              <i class="fas fa-palette"></i> Style
+            </button>
+            <label class="toggle-switch">
+              <input type="checkbox" ${section.enabled ? 'checked' : ''} onchange="toggleSection(${index})">
+              <span class="slider"></span>
+            </label>
+          </div>
+        `;
+
+        container.appendChild(sectionItem);
+      });
+
+      initDragAndDrop();
+    }
+
+    // Open style editor page for a specific section
+    function openStyleEditor(sectionId, sectionName) {
+      saveSections();
+      window.location.href = `section-style-editor.html?section=${sectionId}&name=${encodeURIComponent(sectionName)}`;
+    }
+
+    // Open global styles editor
+    function openGlobalStyles() {
+      saveSections();
+      window.location.href = 'global-style-editor.html';
+    }
+
+    // Toggle section enabled/disabled
+    function toggleSection(index) {
+      sections[index].enabled = !sections[index].enabled;
+      saveSections();
+    }
+
+    // Reset to default sections
+    function resetSections() {
+      if (confirm('Are you sure you want to reset to default sections?')) {
+        sections = [...defaultSections];
+        saveSections();
+        renderSections();
+      }
+    }
+
+    // Reset all styles (section styles + global header styles + table headings)
+    function resetAllStyles() {
+      if (confirm('Are you sure you want to reset ALL styles?\n\nThis will remove:\n• All section styles (History, Classification, etc.)\n• Global header styles (Client Name, Audit Type, etc.)\n• Table headings (Fire Safety, Classification)\n\nThis action cannot be undone!')) {
+        // Remove all section styles
+        const sections = ['classification', 'history', 'description', 'fireSafety', 'declaration'];
+        sections.forEach(sectionId => {
+          localStorage.removeItem(`sectionStyles_${sectionId}`);
+        });
+
+        // Remove global header styles
+        localStorage.removeItem('globalHeaderStyles');
+        
+        // Remove table headings
+        localStorage.removeItem('tableHeadings');
+
+        alert('All styles have been reset successfully!\n\nYou can now restyle your sections and report header as needed.');
+      }
+    }
+
+    // Generate preview and open in same tab
+    function generatePreview() {
+      saveSections();
+      window.location.href = 'report-preview.html';
+    }
+
+    // Drag and Drop Functionality
+    function initDragAndDrop() {
+      const sectionItems = document.querySelectorAll('.section-item');
+      
+      sectionItems.forEach(item => {
+        item.addEventListener('dragstart', handleDragStart);
+        item.addEventListener('dragend', handleDragEnd);
+        item.addEventListener('dragover', handleDragOver);
+        item.addEventListener('drop', handleDrop);
+        item.addEventListener('dragleave', handleDragLeave);
+      });
+    }
+
+    function handleDragStart(e) {
+      draggedElement = this;
+      this.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/html', this.innerHTML);
+    }
+
+    function handleDragEnd(e) {
+      this.classList.remove('dragging');
+      
+      const items = document.querySelectorAll('.section-item');
+      items.forEach(item => {
+        item.classList.remove('drag-over');
+      });
+      
+      draggedElement = null;
+    }
+
+    function handleDragOver(e) {
+      if (e.preventDefault) {
+        e.preventDefault();
+      }
+      
+      e.dataTransfer.dropEffect = 'move';
+      
+      if (this !== draggedElement) {
+        this.classList.add('drag-over');
+      }
+      
+      return false;
+    }
+
+    function handleDragLeave(e) {
+      this.classList.remove('drag-over');
+    }
+
+    function handleDrop(e) {
+      if (e.stopPropagation) {
+        e.stopPropagation();
+      }
+      
+      if (draggedElement !== this) {
+        const draggedIndex = parseInt(draggedElement.dataset.index);
+        const targetIndex = parseInt(this.dataset.index);
+        
+        // Reorder sections array
+        const draggedSection = sections[draggedIndex];
+        sections.splice(draggedIndex, 1);
+        sections.splice(targetIndex, 0, draggedSection);
+        
+        saveSections();
+        renderSections();
+      }
+      
+      this.classList.remove('drag-over');
+      
+      return false;
+    }
+  </script>
+</body>
+
+</html>
